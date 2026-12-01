@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk dengan WhatsApp · Verifikasi OTP</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#0e1f19;
+    --muted:#5f6f69;
+    --line:#e2e8e5;
+    --green:#25d366;
+    --green-dk:#0b7a5a;
+    --green-deep:#053a2c;
+    --danger:#d93a3a;
+    --ok:#12a06a;
+    --radius:14px;
+    --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  }
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 8% -8%, #dcf3e7 0%, rgba(220,243,231,0) 62%),
+      radial-gradient(760px 460px at 100% 6%, #e6f1fb 0%, rgba(230,241,251,0) 58%),
+      #f3f6f4;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 18px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- Shell ---------- */
+  .shell{
+    width:100%;
+    max-width:1010px;
+    display:grid;
+    grid-template-columns:0.92fr 1fr;
+    background:#fff;
+    border:1px solid rgba(5,58,44,.07);
+    border-radius:26px;
+    overflow:hidden;
+    box-shadow:0 34px 80px -34px rgba(5,58,44,.42), 0 2px 10px rgba(5,58,44,.05);
+  }
+
+  /* ---------- Aside ---------- */
+  .aside{
+    position:relative;
+    overflow:hidden;
+    padding:34px 32px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:26px;
+    color:#eafff5;
+    background:linear-gradient(158deg,#053a2c 0%,#0a6b4f 52%,#12a06f 100%);
+  }
+  .aside::before,.aside::after{
+    content:"";position:absolute;border-radius:50%;pointer-events:none;
+  }
+  .aside::before{
+    width:340px;height:340px;right:-150px;top:-130px;
+    background:radial-gradient(circle at 30% 30%, rgba(37,211,102,.55), rgba(37,211,102,0) 70%);
+  }
+  .aside::after{
+    width:300px;height:300px;left:-140px;bottom:-150px;
+    background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
+  }
+  .brand{position:relative;display:flex;align-items:center;gap:11px}
+  .brand .mark{
+    width:38px;height:38px;border-radius:12px;
+    display:grid;place-items:center;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(4px);
+  }
+  .brand b{font-size:15px;letter-spacing:.2px;font-weight:700}
+  .brand span{display:block;font-size:11.5px;opacity:.72;font-weight:500;margin-top:1px}
+
+  .aside-copy{position:relative}
+  .aside-copy h2{
+    margin:0 0 12px;
+    font-size:27px;
+    line-height:1.24;
+    letter-spacing:-.5px;
+    font-weight:750;
+  }
+  .aside-copy p{margin:0;font-size:13.5px;line-height:1.65;color:rgba(234,255,245,.8);max-width:33ch}
+
+  .points{position:relative;display:grid;gap:13px;margin-top:26px}
+  .point{display:flex;gap:11px;align-items:flex-start;font-size:12.8px;line-height:1.5;color:rgba(234,255,245,.86)}
+  .point i{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;margin-top:1px;
+    display:grid;place-items:center;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.18);
+  }
+  .point b{color:#fff;font-weight:650}
+  .aside-foot{position:relative;font-size:11.5px;color:rgba(234,255,245,.6);display:flex;align-items:center;gap:7px}
+  .dot{width:6px;height:6px;border-radius:50%;background:#5df2a3;box-shadow:0 0 0 3px rgba(93,242,163,.18)}
+
+  /* ---------- Main ---------- */
+  .main{padding:34px 38px 30px;display:flex;flex-direction:column;justify-content:center;position:relative}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--green-dk);background:#e9f8f0;border:1px solid #cfeee0;
+    padding:5px 10px;border-radius:999px;
+  }
+  .demo-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:600;color:#8a6100;
+    background:#fff7e4;border:1px solid #f3e0b3;border-radius:999px;padding:5px 10px;
+  }
+
+  h1{margin:0 0 8px;font-size:24px;line-height:1.3;letter-spacing:-.4px;font-weight:750}
+  .sub{margin:0 0 22px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .sub strong{color:var(--ink);font-weight:650;white-space:nowrap}
+
+  .label{display:block;font-size:12.5px;font-weight:650;margin-bottom:7px;color:#24352f}
+  .phone-group{
+    display:flex;align-items:center;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    background:#fbfdfc;
+    transition:border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    overflow:hidden;
+  }
+  .phone-group:focus-within{border-color:var(--green-dk);background:#fff;box-shadow:0 0 0 4px rgba(11,122,90,.12)}
+  .phone-group.invalid{border-color:#e6a5a5;background:#fef7f7}
+  .prefix{
+    display:flex;align-items:center;gap:7px;
+    padding:0 12px;height:50px;
+    font-size:14px;font-weight:650;color:#20342d;
+    background:#f1f6f3;border-right:1.5px solid var(--line);
+    white-space:nowrap;
+  }
+  .prefix .flag{font-size:15px;line-height:1}
+  #phoneInput{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    height:50px;padding:0 14px;font-size:15px;font-family:inherit;
+    letter-spacing:.4px;color:var(--ink);
+  }
+  #phoneInput::placeholder{color:#a4b1ac;letter-spacing:.6px}
+
+  .hint{margin:8px 0 0;font-size:11.8px;line-height:1.5;color:#85938d}
+  .error{
+    margin:8px 0 0;font-size:12px;font-weight:600;color:var(--danger);
+    display:flex;align-items:center;gap:5px;
+  }
+  .error[hidden]{display:none}
+
+  .btn{
+    width:100%;border:0;cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    border-radius:var(--radius);font-size:14.5px;font-weight:650;
+    padding:0 18px;height:50px;
+    transition:transform .12s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+  }
+  .btn-primary{
+    margin-top:20px;color:#04291f;
+    background:linear-gradient(180deg,#2ee06f 0%,#22c55e 100%);
+    box-shadow:0 10px 24px -10px rgba(34,197,94,.8), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px -10px rgba(34,197,94,.85), inset 0 1px 0 rgba(255,255,255,.4)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary:disabled{opacity:.62;cursor:not-allowed;transform:none;box-shadow:none}
+  .spinner{
+    width:15px;height:15px;border-radius:50%;
+    border:2px solid rgba(4,41,31,.28);border-top-color:#04291f;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .terms{margin:16px 0 0;font-size:11.3px;line-height:1.6;color:#8b9993;text-align:center}
+  .terms a{color:var(--green-dk);text-decoration:none;font-weight:600;border-bottom:1px dashed rgba(11,122,90,.35)}
+
+  /* ---------- OTP ---------- */
+  .back{
+    display:inline-flex;align-items:center;gap:6px;
+    border:0;background:transparent;cursor:pointer;padding:0;
+    font-family:inherit;font-size:12.5px;font-weight:650;color:var(--green-dk);
+    margin-bottom:18px;
+  }
+  .back:hover{text-decoration:underline}
+  .otp-row{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:4px 0 2px}
+  .otp{
+    height:56px;width:100%;min-width:0;text-align:center;
+    font-size:21px;font-weight:700;font-family:inherit;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:12px;background:#fbfdfc;
+    outline:0;transition:border-radius .16s, border-color .16s, box-shadow .16s, background .16s;
+    padding:0;
+  }
+  .otp:focus{border-color:var(--green-dk);background:#fff;box-shadow:0 0 0 4px rgba(11,122,90,.12)}
+  .otp:not(:placeholder-shown){border-color:#bfe6d4;background:#f2fbf6}
+  .otp-row.invalid .otp{border-color:#e6a5a5;background:#fef7f7}
+  .otp-row.invalid{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{
+    10%,90%{transform:translateX(-2px)}
+    20%,80%{transform:translateX(3px)}
+    30%,50%,70%{transform:translateX(-5px)}
+    40%,60%{transform:translateX(5px)}
+  }
+  .otp-row.ok .otp{border-color:#a9e3c8;background:#f1fcf6}
+
+  .resend{margin:16px 0 0;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .resend .cd{font-variant-numeric:tabular-nums;font-weight:650;color:#3b4c45}
+  .resend button{
+    border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:700;color:var(--green-dk);
+  }
+  .resend button:hover{text-decoration:underline}
+
+  .demo-box{
+    margin-top:18px;border:1px dashed #cfe3d8;background:#f6fbf8;border-radius:12px;
+    padding:11px 13px;display:flex;align-items:center;gap:10px;
+  }
+  .demo-box .k{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7d8d86}
+  .demo-box code{
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    font-size:16px;font-weight:700;letter-spacing:.16em;color:#0b6b4f;
+  }
+  .demo-box .note{font-size:10.5px;color:#8b9993;line-height:1.45}
+
+  /* ---------- Done ---------- */
+  .done{text-align:center;padding:6px 0}
+  .check{
+    width:66px;height:66px;border-radius:50%;margin:0 auto 18px;
+    display:grid;place-items:center;color:#fff;
+    background:linear-gradient(180deg,#2ee06f,#12a06a);
+    box-shadow:0 16px 34px -16px rgba(18,160,106,.9);
+    animation:pop .34s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  .done h1{font-size:22px}
+  .done p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:0 0 22px}
+  .done .who{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;
+    color:#0b6b4f;background:#eefaf3;border:1px solid #cfeee0;border-radius:999px;padding:7px 13px;
+  }
+
+  [hidden]{display:none !important}
+  @media (max-width:860px){
+    .shell{grid-template-columns:1fr;max-width:470px;border-radius:22px}
+    .aside{padding:24px 24px 26px;gap:16px}
+    .aside-copy h2{font-size:22px}
+    .points{display:none}
+    .aside-foot{display:none}
+    .main{padding:26px 22px 26px}
+  }
+  @media (max-width:420px){
+    .otp-row{gap:6px}
+    .otp{height:50px;font-size:19px}
+    h1{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ PANEL KIRI ============ -->
+  <aside class="aside">
+    <div class="brand">
+      <span class="mark">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.6a9.3 9.3 0 0 0-7.9 14.2L3.1 21l4.3-1.1A9.3 9.3 0 1 0 12 2.6Z" stroke="#eafff5" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8.6 8.4c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.5l-.4.5c-.1.1-.2.3-.1.5.4.7 1.1 1.4 1.9 1.8.2.1.3.1.5-.1l.4-.5c.1-.1.3-.2.5-.1l1.5.7c.3.1.4.3.4.5 0 1.1-.8 1.9-1.8 2-1.2.1-2.6-.5-3.7-1.6-1.1-1.1-1.7-2.5-1.6-3.7 0-.6.3-1.1.5-1.5Z" fill="#eafff5"/>
+        </svg>
+      </span>
+      <div>
+        <b>Aplikasi Anda</b>
+        <span>Akun &amp; Keamanan</span>
+      </div>
+    </div>
+
+    <div class="aside-copy">
+      <h2>Masuk cukup<br>dengan nomor WhatsApp.</h2>
+      <p>Tanpa password, tanpa SMS. Kode verifikasi 6 digit dikirim langsung ke WhatsApp Anda dan berlaku hanya 5 menit.</p>
+
+      <div class="points">
+        <div class="point">
+          <i><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6l7-3Z" stroke="#eafff5" stroke-width="1.8" stroke-linejoin="round"/></svg></i>
+          <div><b>Aman tanpa password</b><br>Tidak ada yang bisa dicuri lewat phishing password.</div>
+        </div>
+        <div class="point">
+          <i><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="#eafff5" stroke-width="1.8"/><path d="M12 7.6V12l3 1.8" stroke="#eafff5" stroke-width="1.8" stroke-linecap="round"/></svg></i>
+          <div><b>Kode kedaluwarsa cepat</b><br>Hanya 5 menit, maksimal 5 kali percobaan.</div>
+        </div>
+        <div class="point">
+          <i><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M4 12h16M4 17.5h10" stroke="#eafff5" stroke-width="1.8" stroke-linecap="round"/></svg></i>
+          <div><b>Satu nomor, satu akun</b><br>Nomor otomatis jadi identitas login Anda.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="aside-foot"><span class="dot"></span> Pengiriman OTP via WhatsApp Business API</div>
+  </aside>
+
+  <!-- ============ PANEL KANAN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <span class="eyebrow">Masuk</span>
+      <span class="demo-chip">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#b98a13" stroke-width="2"/><path d="M12 8v5" stroke="#b98a13" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.1" fill="#b98a13"/></svg>
+        Mode demo
+      </span>
+    </div>
+
+    <!-- ---------- LANGKAH 1 : NOMOR ---------- -->
+    <section id="stepPhone">
+      <h1>Masuk dengan nomor WhatsApp</h1>
+      <p class="sub">Masukkan nomor aktif Anda. Kami kirim kode verifikasi 6 digit lewat WhatsApp.</p>
+
+      <form id="formPhone" novalidate>
+        <label class="label" for="phoneInput">Nomor WhatsApp</label>
+        <div class="phone-group" id="phoneGroup">
+          <span class="prefix"><span class="flag">🇮🇩</span> +62</span>
+          <input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel-national"
+                 placeholder="812 3456 7890" maxlength="15" aria-describedby="phoneHint">
+        </div>
+        <p class="hint" id="phoneHint">Boleh diawali 0 atau 8 — contoh <b>0812 3456 7890</b>.</p>
+        <p class="error" id="phoneError" hidden></p>
+
+        <button class="btn btn-primary" id="btnSend" type="submit">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2.8a9.2 9.2 0 0 0-7.8 14L3.1 20.9l4.2-1.1A9.2 9.2 0 1 0 12 2.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.7 8.6c.2-.4.4-.4.7-.4h.5c.2 0 .3 0 .5.4l.6 1.5c.1.2 0 .4-.1.5l-.4.4c-.1.2-.2.3-.1.5.4.7 1 1.3 1.8 1.7.2.1.3.1.5-.1l.4-.4c.1-.2.3-.2.5-.1l1.4.6c.3.1.4.3.4.5 0 1-.7 1.8-1.7 1.9-1.1.1-2.4-.5-3.5-1.5-1-1-1.6-2.4-1.5-3.5 0-.6.2-1.1.4-1.5Z" fill="currentColor"/></svg>
+          Kirim kode via WhatsApp
+        </button>
+      </form>
+
+      <p class="terms">Dengan melanjutkan Anda menyetujui <a href="#">Syarat Layanan</a> dan <a href="#">Kebijakan Privasi</a>.</p>
+    </section>
+
+    <!-- ---------- LANGKAH 2 : OTP ---------- -->
+    <section id="stepOtp" hidden>
+      <button class="back" id="btnBack" type="button">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M14.5 5 7.5 12l7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Ubah nomor
+      </button>
+
+      <h1>Masukkan kode verifikasi</h1>
+      <p class="sub">Kode 6 digit sudah dikirim ke <strong id="maskedNumber">+62 812 •••• 890</strong> lewat WhatsApp.</p>
+
+      <form id="formOtp" novalidate>
+        <div class="otp-row" id="otpRow">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+          <input class="otp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+        </div>
+        <p class="error" id="otpError" hidden></p>
+
+        <button class="btn btn-primary" id="btnVerify" type="submit">Verifikasi</button>
+
+        <p class="resend">
+          <span id="resendText">Belum menerima kode? <span class="cd" id="countdown">Kirim ulang dalam 00:59</span></span>
+          <button id="btnResend" type="button" hidden>Kirim ulang kode</button>
+        </p>
+
+        <div class="demo-box" id="demoBox">
+          <div style="flex:1">
+            <div class="k">Kode demo</div>
+            <code id="demoCode">— — — — — —</code>
+          </div>
+          <div class="note">Hanya tampil di mode demo.<br>Di produksi kode tidak pernah dikirim ke browser.</div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ---------- LANGKAH 3 : SUKSES ---------- -->
+    <section id="stepDone" class="done" hidden>
+      <div class="check">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1>Nomor terverifikasi</h1>
+      <p>Anda berhasil masuk. Sesi aman sudah dibuat di server.</p>
+      <div class="who"><span class="dot" style="background:#12a06a;box-shadow:0 0 0 3px rgba(18,160,106,.15)"></span><span id="doneNumber">+62 812 •••• 890</span></div>
+      <button class="btn btn-primary" id="btnReset" type="button" style="margin-top:22px">Kembali ke awal (demo)</button>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============ KONFIGURASI ============ */
+  var API = {
+    send:   "/send-otp",
+    verify: "/verify-otp"
+  };
+  var COOLDOWN_SEC = 60;
+  var OTP_LEN = 6;
+
+  /* ============ STATE ============ */
+  var state = {
+    phone: "",          // format 62812xxxx
+    demo: false,
+    demoCode: "",
+    timer: null,
+    left: 0,
+    busy: false
+  };
+
+  /* ============ ELEMEN ============ */
+  var $ = function (id) { return document.getElementById(id); };
+  var stepPhone  = $("stepPhone"), stepOtp = $("stepOtp"), stepDone = $("stepDone");
+  var formPhone  = $("formPhone"), formOtp = $("formOtp");
+  var phoneInput = $("phoneInput"), phoneGroup = $("phoneGroup"), phoneError = $("phoneError");
+  var btnSend    = $("btnSend"), btnVerify = $("btnVerify"), btnResend = $("btnResend");
+  var otpRow     = $("otpRow"), otpError = $("otpError");
+  var otps       = Array.prototype.slice.call(document.querySelectorAll(".otp"));
+  var maskedNumber = $("maskedNumber"), doneNumber = $("doneNumber");
+  var countdown  = $("countdown"), resendText = $("resendText");
+  var demoBox    = $("demoBox"), demoCodeEl = $("demoCode");
+
+  /* ============ UTIL ============ */
+  function digitsOnly(s) { return String(s || "").replace(/\D+/g, ""); }
+
+  // 0812... / 812... / 62812...  ->  62812...
+  function normalize(raw) {
+    var d = digitsOnly(raw);
+    if (!d) return { ok: false, reason: "kosong" };
+    if (d.indexOf("62") === 0) d = d.slice(2);
+    if (d.charAt(0) === "0") d = d.slice(1);
+    if (d.charAt(0) !== "8") return { ok: false, reason: "awalan" };
+    if (d.length < 8) return { ok: false, reason: "pendek" };
+    if (d.length > 11) return { ok: false, reason: "panjang" };
+    return { ok: true, e164: "62" + d, local: d };
+  }
+
+  function pretty(e164) {
+    var d = e164.replace(/^62/, "");
+    var g = d.replace(/(\d{3})(\d{4})(\d+)/, "$1-$2-$3");
+    return "+62 " + g;
+  }
+
+  function masked(e164) {
+    var d = e164.replace(/^62/, "");
+    if (d.length < 7) return "+62 " + d;
+    return "+62 " + d.slice(0, 3) + " •••• " + d.slice(-3);
+  }
+
+  function setLoading(btn, on, labelIdle) {
+    if (on) {
+      btn.disabled = true;
+      btn.dataset.html = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> Memproses…';
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.html) btn.innerHTML = btn.dataset.html;
+      else btn.textContent = labelIdle;
+    }
+  }
+
+  function showError(el, msg) {
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function clearError(el) {
+    el.textContent = "";
+    el.hidden = true;
+  }
+
+  function getCode() {
+    return otps.map(function (i) { return i.value; }).join("");
+  }
+  function setCode(code) {
+    otps.forEach(function (i, idx) { i.value = code.charAt(idx) || ""; });
+  }
+
+  /* ============ NAVIGASI ============ */
+  function goTo(section) {
+    [stepPhone, stepOtp, stepDone].forEach(function (s) { s.hidden = (s !== section); });
+  }
+
+  /* ============ KIRIM OTP ============ */
+  function sendOtp() {
+    var res = normalize(phoneInput.value);
+
+    if (!res.ok) {
+      phoneGroup.classList.add("invalid");
+      var msg = {
+        kosong:  "Nomor WhatsApp wajib diisi.",
+        awalan:  "Nomor harus diawali 8 (contoh 812 3456 7890).",
+        pendek:  "Nomor terlalu pendek — minimal 8 digit setelah +62.",
+        panjang: "Nomor terlalu panjang — maksimal 11 digit setelah +62."
+      }[res.reason] || "Nomor tidak valid.";
+      showError(phoneError, msg);
+      phoneInput.focus();
+      return;
+    }
+
+    clearError(phoneError);
+    phoneGroup.classList.remove("invalid");
+    state.phone = res.e164;
+    setLoading(btnSend, true);
+
+    request(API.send, { phone: state.phone })
+      .then(function (data) {
+        state.demo = false;
+        state.demoCode = "";
+        startOtpStep();
+      })
+      .catch(function () {
+        // Backend tidak tersedia -> MODE DEMO (kode dibuat di browser, jelas-jelas demo)
+        state.demo = true;
+        state.demoCode = String(Math.floor(100000 + Math.random() * 900000));
+        startOtpStep();
+      })
+      .then(function () { setLoading(btnSend, false); });
+  }
+
+  function request(url, payload) {
+    if (location.protocol === "file:") return Promise.reject(new Error("no-backend"));
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { ctrl.abort(); }, 4000);
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) throw new Error("http-" + r.status);
+      return r.json();
+    }).finally(function () { clearTimeout(t); });
+  }
+
+  function startOtpStep() {
+    maskedNumber.textContent = masked(state.phone);
+    doneNumber.textContent = masked(state.phone);
+
+    if (state.demo) {
+      demoBox.hidden = false;
+      demoCodeEl.textContent = state.demoCode.split("").join(" ");
+    } else {
+      demoBox.hidden = true;
+    }
+
+    setCode("");
+    clearError(otpError);
+    otpRow.classList.remove("invalid", "ok");
+    goTo(stepOtp);
+    startCountdown();
+    setTimeout(function () { otps[0].focus(); }, 60);
+  }
+
+  /* ============ COUNTDOWN ============ */
+  function startCountdown() {
+    clearInterval(state.timer);
+    state.left = COOLDOWN_SEC;
+    renderCountdown();
+    state.timer = setInterval(function () {
+      state.left -= 1;
+      renderCountdown();
+      if (state.left <= 0) clearInterval(state.timer);
+    }, 1000);
+  }
+
+  function renderCountdown() {
+    var s = Math.max(0, state.left);
+    var mm = String(Math.floor(s / 60)).padStart(1, "0");
+    var ss = String(s % 60).padStart(2, "0");
+    if (s > 0) {
+      countdown.textContent = "Kirim ulang dalam " + mm + ":" + ss;
+      countdown.hidden = false;
+      btnResend.hidden = true;
+    } else {
+      countdown.hidden = true;
+      btnResend.hidden = false;
+    }
+  }
+
+  /* ============ VERIFIKASI ============ */
+  function verify() {
+    var code = getCode();
+
+    if (code.length !== OTP_LEN) {
+      otpRow.classList.add("invalid");
+      showError(otpError, "Masukkan 6 digit kode verifikasi.");
+      setTimeout(function () { otpRow.classList.remove("invalid"); }, 420);
+      focusFirstEmpty();
+      return;
+    }
+
+    clearError(otpError);
+    setLoading(btnVerify, true);
+
+    var promise = state.demo
+      ? new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            if (code === state.demoCode) resolve({ ok: true });
+            else reject(new Error("kode-salah"));
+          }, 650);
+        })
+      : request(API.verify, { phone: state.phone, code: code });
+
+    promise.then(function () {
+      otpRow.classList.add("ok");
+      setTimeout(function () { goTo(stepDone); }, 320);
+    }).catch(function () {
+      otpRow.classList.add("invalid");
+      otpError.textContent = "";
+      showError(otpError, state.demo
+        ? "Kode salah. Periksa kembali 6 digit kode demo di bawah."
+        : "Kode salah atau sudah kedaluwarsa. Coba lagi.");
+      setCode("");
+      otps[0].focus();
+      setTimeout(function () { otpRow.classList.remove("invalid"); }, 460);
+    }).then(function () { setLoading(btnVerify, false); });
+  }
+
+  function focusFirstEmpty() {
+    for (var i = 0; i < otps.length; i++) {
+      if (!otps[i].value) { otps[i].focus(); return; }
+    }
+    otps[otps.length - 1].focus();
+  }
+
+  /* ============ EVENTS ============ */
+  phoneInput.addEventListener("input", function (e) {
+    // hanya digit + spasi
+    var clean = e.target.value.replace(/[^\d\s]/g, "").replace(/\s{2,}/g, " ");
+    if (clean !== e.target.value) e.target.value = clean;
+    clearError(phoneError);
+    phoneGroup.classList.remove("invalid");
+  });
+
+  formPhone.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!state.busy) sendOtp();
+  });
+
+  formOtp.addEventListener("submit", function (e) {
+    e.preventDefault();
+    verify();
+  });
+
+  $("btnBack").addEventListener("click", function () {
+    clearInterval(state.timer);
+    state.demo = false;
+    demoBox.hidden = true;
+    setCode("");
+    clearError(otpError);
+    goTo(stepPhone);
+    phoneInput.focus();
+  });
+
+  btnResend.addEventListener("click", function () {
+    setCode("");
+    clearError(otpError);
+    if (state.demo) {
+      state.demoCode = String(Math.floor(100000 + Math.random() * 900000));
+      demoCodeEl.textContent = state.demoCode.split("").join(" ");
+      startCountdown();
+      setTimeout(function () { otps[0].focus(); }, 40);
+      return;
+    }
+    request(API.send, { phone: state.phone })
+      .then(function () { startCountdown(); otps[0].focus(); })
+      .catch(function () { showError(otpError, "Gagal mengirim ulang. Coba beberapa saat lagi."); });
+  });
+
+  otps.forEach(function (input, idx) {
+    input.addEventListener("input", function (e) {
+      var v = e.target.value.replace(/\D+/g, "");
+      e.target.value = v.slice(-1);
+      clearError(otpError);
+      otpRow.classList.remove("invalid");
+      if (e.target.value && idx < otps.length - 1) otps[idx + 1].focus();
+      if (getCode().length === OTP_LEN) verify();
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !e.target.value && idx > 0) {
+        otps[idx - 1].focus();
+        otps[idx - 1].value = "";
+        e.preventDefault();
+      }
+      if (e.key === "ArrowLeft" && idx > 0) otps[idx - 1].focus();
+      if (e.key === "ArrowRight" && idx < otps.length - 1) otps[idx + 1].focus();
+    });
+
+    input.addEventListener("paste", function (e) {
+      var text = digitsOnly((e.clipboardData || window.clipboardData).getData("text"));
+      if (!text) return;
+      e.preventDefault();
+      setCode(text.slice(0, OTP_LEN));
+      focusFirstEmpty();
+      if (getCode().length === OTP_LEN) verify();
+    });
+  });
+
+  $("btnReset").addEventListener("click", function () {
+    state.demo = false;
+    state.demoCode = "";
+    phoneInput.value = "";
+    setCode("");
+    demoBox.hidden = true;
+    goTo(stepPhone);
+  });
+
+  /* ============ MODE PREVIEW UNTUK SCREENSHOT ============ */
+  (function preview() {
+    var p = new URLSearchParams(location.search);
+    var step = p.get("step");
+    if (!step) return;
+
+    phoneInput.value = "812 3456 7890";
+    state.phone = "6281234567890";
+
+    if (step === "otp") {
+      state.demo = true;
+      state.demoCode = "482913";
+      startOtpStep();
+    } else if (step === "done") {
+      maskedNumber.textContent = masked(state.phone);
+      doneNumber.textContent = masked(state.phone);
+      goTo(stepDone);
+    }
+  })();
+})();
+</script>
+</body>
+  </html>
